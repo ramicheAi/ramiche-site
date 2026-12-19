@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
 
+# A newer push to the same pull request makes the older run worthless; cancel it.
+# Pushes to main are never cancelled, so every merged commit keeps its own result.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint-build:
     runs-on: ubuntu-latest
